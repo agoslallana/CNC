@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plan de Control Profesional</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="./css/css.css">
+ 
+    <!-- CSS de Flatpickr -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+    <!-- JS de Flatpickr -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+</head>
+<body class="day-mode">
+    <!-- Background Image -->
+    <div id="background-image"></div>
+
+    <!-- Night Sky Effect -->
+    <div id="night-sky"></div>
+
+    <!-- Navigation -->
+    <nav id="main-nav">
+        <div class="nav-container">
+            <div class="logo">Plan Control</div>
+            <div class="nav-info">
+                <div class="clock-container">
+                    <div id="clock">00:00:00</div>
+                    <div id="greeting">¡Buen día!</div>
+                </div>
+                <button id="toggle-mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-section" id="inicio">
+        <div class="hero-content">
+            <h1>Plan de Control</h1>
+            <p>Sistema avanzado para la generación de planes de control de calidad</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="content">
+            <!-- Información General -->
+            <div class="form-section">
+                <div class="section-header">
+                    <i class="fa-solid fa-info-circle"></i>
+                    Información General del Plan
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-file-alt"></i>
+                            No. de Plan / Revisión
+                        </label>
+                        <input type="text" id="planNumber" placeholder="Ej: PC-001 / Rev. 1" />
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-calendar-alt"></i>
+                            Fecha Original
+                        </label>
+                        <input type="text" id="originalDate" placeholder="Seleccioná una fecha" />
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-cogs"></i>
+                            No. de Parte / Revisión
+                        </label>
+                        <input type="text" id="partNumber" placeholder="Ej: P12345 / Rev. A" />
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-calendar-check"></i>
+                            Fecha de Aprobación
+                        </label>
+                        <input type="text" id="approvalDate" placeholder="Seleccioná una fecha" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-users"></i>
+                            Equipo de Trabajo
+                        </label>
+                        <div class="team-input-container">
+                            <input type="text" id="teamInput" placeholder="Ingrese nombre y presione Enter" />
+                            <div class="team-tags" id="teamTags"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <i class="fa-solid fa-clipboard-list"></i>
+                            Descripción del Producto
+                        </label>
+                        <textarea id="productDescription" rows="3" placeholder="Descripción detallada del producto o componente"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Control -->
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>
+                        <i class="fa-solid fa-table"></i>
+                        Características de Control de Calidad
+                    </h3>
+                </div>
+
+                <div class="table-controls">
+                    <button class="btn btn-add" onclick="addRow()">
+                        <i class="fa-solid fa-plus"></i>
+                        Agregar Característica
+                    </button>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="control-table" id="controlTable">
+                        <thead>
+                            <tr>
+                                <th rowspan="2">No. Parte /<br />Proceso<br />(Item)</th>
+                                <th rowspan="2">Descripción de la<br />Operación o Proceso<br />(Cota)</th>
+                                <th rowspan="2">Máquina o Equipo<br />de Manufactura</th>
+                                <th colspan="4">CARACTERÍSTICAS DE CONTROL</th>
+                                <th rowspan="2">Calibre /<br />Instrumento</th>
+                                <th rowspan="2">Frecuencia<br />de Inspección</th>
+                                <th rowspan="2">Acciones</th>
+                            </tr>
+                            <tr class="subsection-header">
+                                <th>Item</th>
+                                <th>Descripción</th>
+                                <th>Valor Nominal</th>
+                                <th>Tolerancia</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="actions">
+                <button class="btn btn-excel" onclick="downloadExcel()">
+                    <i class="fa-solid fa-file-excel"></i>
+                    Descargar Excel
+                </button>
+                <button class="btn btn-pdf" onclick="downloadPDF()">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    Descargar PDF
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+ // Declaración de variables globales
+let rowCounter = 0;
+let teamMembers = [];
+const { jsPDF } = window.jspdf;
+
+// Inicialización de la aplicación al cargar el DOM
+document.addEventListener('DOMContentLoaded', function () {
+    initializeApp();
+});
+
+// Función para inicializar la aplicación
+function initializeApp() {
+    
+
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('originalDate').value = today;
+    document.getElementById('approvalDate').value = today;
+
+    flatpickr('#originalDate', { dateFormat: 'Y-m-d' });
+    flatpickr('#approvalDate', { dateFormat: 'Y-m-d' });
+
+    setupTeamInput();
+}
+
+// Configura el evento de teclado para el input del equipo
+function setupTeamInput() {
+    const teamInput = document.getElementById('teamInput');
+    teamInput.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            const value = this.value.trim();
+            if (value && !teamMembers.includes(value)) {
+                teamMembers.push(value);
+                updateTeamTags();
+                this.value = '';
+            }
+        }
+    });
+}
+
+// Actualiza las etiquetas de los miembros del equipo
+function updateTeamTags() {
+    const container = document.getElementById('teamTags');
+    container.innerHTML = '';
+
+    teamMembers.forEach((member, index) => {
+        const tag = document.createElement('div');
+        tag.className = 'team-tag';
+        tag.innerHTML = `
+            ${member}
+            <span class="remove-tag" onclick="removeTeamMember(${index})">×</span>
+        `;
+        container.appendChild(tag);
+    });
+}
+
+// Elimina a un miembro del equipo
+function removeTeamMember(index) {
+    teamMembers.splice(index, 1);
+    updateTeamTags();
+    showToast('Miembro de equipo eliminado correctamente', 'success');
+}
+
+// Añade una nueva fila a la tabla
+function addRow() {
+    rowCounter++;
+    const tbody = document.getElementById('tableBody');
+    const row = tbody.insertRow();
+
+    row.innerHTML = `
+        <td class="px-6 py-4"><input type="text" placeholder="${rowCounter.toString().padStart(3, '0')}" value="${rowCounter.toString().padStart(3, '0')}" class="w-24"></td>
+        <td class="px-6 py-4"><input type="text" placeholder="Descripción detallada de la operación"></td>
+        <td class="px-6 py-4"><input type="text" placeholder="Nombre del equipo/máquina"></td>
+        <td class="px-6 py-4"><input type="text" placeholder="Item"></td>
+        <td class="px-6 py-4"><input type="text" placeholder="Descripción de la característica"></td>
+        <td class="px-6 py-4"><input type="text" placeholder="Valor nominal con unidad"></td>
+        <td class="px-6 py-4"><input type="text" placeholder="±0.05 mm"></td>
+        <td class="px-6 py-4"><input type="text" placeholder="Instrumento de medición"></td>
+        <td class="px-6 py-4">
+            <select class="w-full">
+                <option value="">Seleccionar frecuencia</option>
+                <option value="cada-pieza">Cada pieza</option>
+                <option value="cada-5">Cada 5 piezas</option>
+                <option value="cada-10">Cada 10 piezas</option>
+                <option value="cada-25">Cada 25 piezas</option>
+                <option value="cada-hora">Cada hora</option>
+                <option value="cada-2-horas">Cada 2 horas</option>
+                <option value="inicio-turno">Inicio de turno</option>
+                <option value="final-turno">Final de turno</option>
+                <option value="diario">Diario</option>
+                <option value="semanal">Semanal</option>
+            </select>
+        </td>
+        <td class="px-6 py-4">
+            <button class="delete-btn" onclick="deleteRow(this)">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" style="width: 14px; height: 14px;">
+                    <path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"/>
+                </svg>
+                Eliminar
+            </button>
+        </td>
+    `;
+    showToast('Fila añadida correctamente', 'success');
+}
+
+// Elimina una fila de la tabla
+function deleteRow(button) {
+    const row = button.closest('tr');
+    row.remove();
+    showToast('Fila eliminada correctamente', 'success');
+}
+
+// Función para descargar el archivo Excel
+function downloadExcel() {
+    try {
+        const table = document.getElementById('controlTable');
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.table_to_sheet(table, {
+            raw: true,
+            cellDates: false,
+        });
+
+        const wsData = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false });
+
+        const tableBody = document.getElementById('tableBody');
+        const rows = tableBody.querySelectorAll('tr');
+        let startRow = 2;
+
+        rows.forEach((row, rowIndex) => {
+            const cells = row.querySelectorAll('input, select');
+            if (cells.length > 0) {
+                const selectElement = cells[8];
+                const selectedText = selectElement.options[selectElement.selectedIndex].text;
+                wsData[startRow + rowIndex][8] = selectedText;
+            }
+        });
+
+        // Reemplazar texto del equipo con saltos de línea para Excel
+        const teamTextExcel = teamMembers.join('\n');
+        // Suponiendo que la descripción del equipo está en la fila 5 (índice 4) y columna 7 (índice 7)
+        // Ajusta según corresponda si tienes un lugar específico para el equipo en Excel
+        // Aquí no hay celda fija para equipo, así que no se aplica directamente, pero si quieres agregarlo, hazlo aquí.
+
+        const ws_final = XLSX.utils.aoa_to_sheet(wsData);
+
+        ws_final['!cols'] = [
+            { wch: 15 },
+            { wch: 30 },
+            { wch: 25 },
+            { wch: 12 },
+            { wch: 30 },
+            { wch: 18 },
+            { wch: 15 },
+            { wch: 22 },
+            { wch: 20 },
+        ];
+
+        // Aplicar bordes de 0.75mm (estilo "medium") y wrapText en columna 7 (índice 7)
+        const range = XLSX.utils.decode_range(ws_final['!ref']);
+        for (let R = range.s.r; R <= range.e.r; ++R) {
+            for (let C = range.s.c; C <= range.e.c; ++C) {
+                const cell_address = { c: C, r: R };
+                const cell_ref = XLSX.utils.encode_cell(cell_address);
+                if (!ws_final[cell_ref]) ws_final[cell_ref] = { t: 's', v: '' };
+                if (!ws_final[cell_ref].s) ws_final[cell_ref].s = {};
+                ws_final[cell_ref].s.border = {
+                    top: { style: "medium", color: { rgb: "000000" } },
+                    bottom: { style: "medium", color: { rgb: "000000" } },
+                    left: { style: "medium", color: { rgb: "000000" } },
+                    right: { style: "medium", color: { rgb: "000000" } }
+                };
+                if (C === 7) {
+                    ws_final[cell_ref].s.alignment = { wrapText: true };
+                }
+            }
+        }
+
+        XLSX.utils.book_append_sheet(wb, ws_final, 'Plan de Control');
+
+        const now = new Date();
+        const fileName = `Plan_Control${now.getFullYear()}-${(now.getMonth() + 1)
+            .toString()
+            .padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}_${now.getHours()
+            .toString()
+            .padStart(2, '0')}-${now.getMinutes().toString().padStart(2, '0')}.xlsx`;
+
+        XLSX.writeFile(wb, fileName);
+
+        showToast('Excel generado y descargado exitosamente', 'success');
+    } catch (error) {
+        console.error('Error al generar Excel:', error);
+        showToast('Error al generar el archivo Excel. Intente nuevamente.', 'error');
+    }
+}
+
+// Función para descargar el archivo PDF
+function downloadPDF() {
+    try {
+        const doc = new jsPDF('landscape');
+
+        // Fuente y color para el título principal
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(26);
+        doc.setTextColor(33, 37, 41); // Gris oscuro
+        doc.text("Plan de Control de Calidad", 148.5, 20, null, null, 'center');
+
+        // Fuente y color para subtítulos
+        doc.setFontSize(12);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(70, 70, 70);
+
+        const planNumber = document.getElementById('planNumber').value || '';
+        const partNumber = document.getElementById('partNumber').value || '';
+        const originalDate = document.getElementById('originalDate').value || '';
+        const approvalDate = document.getElementById('approvalDate').value || '';
+        const productDescription = document.getElementById('productDescription').value || '';
+        const teamText = teamMembers.length > 0 ? teamMembers : ['(Sin miembros)'];
+
+        // Datos generales con negrita en etiquetas
+        const labelX = 20;
+        const valueX = 80;
+        let currentY = 35;
+
+        const drawLabelValue = (label, value) => {
+            doc.setFont('helvetica', 'bold');
+            doc.text(label, labelX, currentY);
+            doc.setFont('helvetica', 'normal');
+            doc.text(value, valueX, currentY);
+            currentY += 8;
+        };
+
+        drawLabelValue("No. de Plan / Revisión:", planNumber);
+        drawLabelValue("Fecha Original:", originalDate);
+        drawLabelValue("No. de Parte / Revisión:", partNumber);
+        drawLabelValue("Fecha de Aprobación:", approvalDate);
+
+        // Descripción del producto (texto largo con ajuste)
+        doc.setFont('helvetica', 'bold');
+        doc.text("Descripción del Producto:", labelX, currentY);
+        doc.setFont('helvetica', 'normal');
+        const productDescLines = doc.splitTextToSize(productDescription, 180);
+        doc.text(productDescLines, labelX, currentY + 7);
+        currentY += 7 + productDescLines.length * 7;
+
+        // Equipo de trabajo con viñetas
+        doc.setFont('helvetica', 'bold');
+        doc.text("Equipo de Trabajo:", labelX, currentY + 5);
+        doc.setFont('helvetica', 'normal');
+        const bulletIndent = 10;
+        const lineHeight = 7;
+        teamText.forEach((member, i) => {
+            doc.text(`• ${member}`, labelX + bulletIndent, currentY + 5 + (i + 1) * lineHeight);
+        });
+        currentY += 5 + (teamText.length + 1) * lineHeight + 5;
+
+        // Encabezados para la tabla PDF (9 columnas, sin "Acciones")
+        const headers = [
+            "No. Parte / Proceso (Item)",
+            "Descripción de la Operación o Proceso (Cota)",
+            "Máquina o Equipo de Manufactura",
+            "Item",
+            "Descripción",
+            "Valor Nominal",
+            "Tolerancia",
+            "Calibre / Instrumento",
+            "Frecuencia de Inspección"
+        ];
+
+        const tableData = [];
+        const rows = document.querySelectorAll('#tableBody tr');
+
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            const rowData = [];
+
+            for (let i = 0; i < 9; i++) {
+                const cell = cells[i];
+                if (!cell) {
+                    rowData.push('');
+                    continue;
+                }
+                const input = cell.querySelector('input, select, textarea');
+                if (input) {
+                    if (input.tagName === 'SELECT') {
+                        rowData.push(input.options[input.selectedIndex].text);
+                    } else {
+                        rowData.push(input.value);
+                    }
+                } else {
+                    rowData.push(cell.textContent.trim());
+                }
+            }
+            tableData.push(rowData);
+        });
+
+        // Estilos para la tabla
+        doc.autoTable({
+            startY: currentY,
+            head: [headers],
+            body: tableData,
+            theme: 'striped',
+            styles: {
+                font: 'helvetica',
+                fontSize: 9,
+                cellPadding: 3,
+                lineWidth: 0.75,
+                textColor: [33, 37, 41],
+            },
+            headStyles: {
+                fillColor: [99, 102, 241],
+                textColor: 255,
+                fontStyle: 'bold',
+                halign: 'center',
+                lineWidth: 0.75,
+            },
+            alternateRowStyles: {
+                fillColor: [248, 250, 252],
+                lineWidth: 0.75,
+            },
+            didDrawPage: function (data) {
+                doc.setFontSize(10);
+                doc.setTextColor(100);
+                doc.text(`Página ${doc.internal.getNumberOfPages()}`, doc.internal.pageSize.getWidth() - 20, doc.internal.pageSize.getHeight() - 10, null, null, 'right');
+            }
+        });
+
+        const now = new Date();
+        const fileName = `Plan_Control${now.getFullYear()}-${(now.getMonth() + 1)
+            .toString()
+            .padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')}_${now.getHours()
+            .toString()
+            .padStart(2, '0')}-${now.getMinutes().toString().padStart(2, '0')}.pdf`;
+
+        doc.save(fileName);
+        showToast('PDF profesional generado y descargado exitosamente', 'success');
+    } catch (error) {
+        console.error('Error al generar PDF:', error);
+        showToast('Error al generar el archivo PDF. Intente nuevamente.', 'error');
+    }
+}
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 4000);
+
+        // Funciones para el modo nocturno y reloj
+        document.addEventListener('DOMContentLoaded', () => {
+            const updateClock = () => {
+                const now = new Date();
+                const hours = now.getHours();
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
+
+                let greeting = '';
+                if (hours >= 5 && hours < 12) {
+                    greeting = '¡Buenos días!';
+                } else if (hours >= 12 && hours < 19) {
+                    greeting = '¡Buenas tardes!';
+                } else {
+                    greeting = '¡Buenas noches!';
+                }
+                document.getElementById('greeting').textContent = greeting;
+            };
+
+            document.getElementById('toggle-mode').addEventListener('click', () => {
+                document.body.classList.toggle('night-mode');
+            });
+
+            const createStars = () => {
+                const nightSky = document.getElementById('night-sky');
+                if (nightSky) {
+                    for (let i = 0; i < 100; i++) {
+                        const star = document.createElement('div');
+                        star.className = 'star';
+                        star.style.top = `${Math.random() * 100}vh`;
+                        star.style.left = `${Math.random() * 100}vw`;
+                        star.style.animationDelay = `${Math.random() * 3}s`;
+                        nightSky.appendChild(star);
+                    }
+                }
+            };
+
+            function activarModoNocheAutomatico() {
+                const hora = new Date().getHours();
+                if (hora >= 19 || hora < 6) {
+                    document.body.classList.add('night-mode');
+                } else {
+                    document.body.classList.remove('night-mode');
+                }
+            }
+
+            updateClock();
+            setInterval(updateClock, 1000);
+            createStars();
+            activarModoNocheAutomatico();
+        });
+    </script>
+</body>
+</html>
